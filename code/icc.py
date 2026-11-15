@@ -42,8 +42,10 @@ def htf_events(H, dur):
     return ev
 
 def run(args):
-    htf, ltf, trig, tgt = args
-    m1 = pickle.load(open('/home/claude/bt/icc_m1.pkl', 'rb'))
+    htf, ltf, trig, tgt, sym = args
+    global COST
+    COST = {'NQ':1.0,'GC':0.3,'SI':0.01}[sym]; MINR = {'NQ':3,'GC':0.5,'SI':0.01}[sym]
+    m1 = pickle.load(open(f'/home/claude/bt/icc_m1_{sym}.pkl', 'rb'))
     dur = pd.Timedelta(htf)
     H = bars(m1, htf); L = bars(m1, ltf) if ltf != '1min' else m1
     ev = htf_events(H, dur)
@@ -90,7 +92,7 @@ def run(args):
                 if trig == 'LIMIT':
                     en = min(o[j], mid) if d == 1 else max(o[j], mid)
                     st = leg['org']; R0 = abs(en - st)
-                    if R0 < 3: leg = None; continue
+                    if R0 < MINR: leg = None; continue
                     tp = en + d * (2 * R0 if tgt == '2R' else 3 * R0 if tgt == '3R' else abs(leg['pk'] - en))
                     if tgt == 'PEAK' and abs(leg['pk'] - en) < R0 * 0.5: leg = None; continue
                     pos = d; et = t[j]; leg['done'] = True
@@ -109,23 +111,25 @@ def run(args):
             if j > 0 and ((d == 1 and c[j] > h[j-1] and c[j] > o[j]) or (d == -1 and c[j] < l[j-1] and c[j] < o[j])): fire = True
         if fire:
             en = c[j]; st = leg['cx'] - 0.25 * d; R0 = abs(en - st)
-            if R0 < 3 or (d == 1 and en >= leg['pk']) or (d == -1 and en <= leg['pk']): continue
+            if R0 < MINR or (d == 1 and en >= leg['pk']) or (d == -1 and en <= leg['pk']): continue
             tp = en + d * (2 * R0 if tgt == '2R' else 3 * R0 if tgt == '3R' else abs(leg['pk'] - en))
             if tgt == 'PEAK' and abs(leg['pk'] - en) < R0 * 0.5: continue
             pos = d; et = t[j + 1] if j + 1 < len(t) else t[j]; leg['done'] = True
     T = pd.DataFrame(trades, columns=['entry_t', 'exit_t', 'dir', 'e', 'x', 'R0', 'pts', 'R'])
     T['y'] = pd.to_datetime(T.entry_t).dt.year
-    return (htf, ltf, trig, tgt), T
+    return (htf, ltf, trig, tgt, sym), T
 
 if __name__ == '__main__':
-    df = pd.read_csv('/home/claude/data/NQ1M_1m.csv')
-    idx = pd.to_datetime(df.t, unit='s', utc=True).dt.tz_convert('America/New_York').dt.tz_localize(None)
-    m1 = pd.DataFrame({'o': df.o.values, 'h': df.h.values, 'l': df.l.values, 'c': df.c.values}, index=idx)
-    m1 = m1[~m1.index.duplicated()].sort_index()
-    pickle.dump(m1, open('/home/claude/bt/icc_m1.pkl', 'wb'))
-    jobs = [(a, b, tr, tg) for a, b in [('4h', '15min'), ('1h', '5min'), ('15min', '1min')]
+    syms = sys.argv[2].split(',')
+    for sym in syms:
+        df = pd.read_csv(f'/home/claude/data/{sym}1M_1m.csv')
+        idx = pd.to_datetime(df.t, unit='s', utc=True).dt.tz_convert('America/New_York').dt.tz_localize(None)
+        m1 = pd.DataFrame({'o': df.o.values, 'h': df.h.values, 'l': df.l.values, 'c': df.c.values}, index=idx)
+        m1 = m1[~m1.index.duplicated()].sort_index()
+        pickle.dump(m1, open(f'/home/claude/bt/icc_m1_{sym}.pkl', 'wb'))
+    jobs = [(a, b, tr, tg, sym) for sym in syms for a, b in [('4h', '15min'), ('1h', '5min'), ('15min', '1min')]
             for tr in ['BOS', 'ENGULF', 'LIMIT'] for tg in ['2R', '3R', 'PEAK']]
-    with Pool(int(sys.argv[1]) if len(sys.argv) > 1 else 4) as P:
+    with Pool(int(sys.argv[1])) as P:
         res = dict(P.map(run, jobs))
-    pickle.dump(res, open('/home/claude/bt/icc_res.pkl', 'wb'))
+    pickle.dump(res, open(f'/home/claude/bt/icc_res_{"_".join(syms)}.pkl', 'wb'))
     print('done', len(res))
