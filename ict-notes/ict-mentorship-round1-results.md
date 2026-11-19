@@ -1,4 +1,4 @@
-# ICT Mentorship test queue — Round 1 results (run 2026-11-18)
+# ICT Mentorship test queue — Round 1 results (run 2026-11-18; Silver Bullet added same night)
 
 Data: Dukascopy 1m CFD (ES = USA500, NQ = USATECH), 2018 – Oct 2026, repo `super3461/trading-data`. Code: `code/ict_ends.py`, `code/ict_stats.py`.
 Queue source: `strategy/ict-mentorship-test-queue.md`. ICT rules from `ict-notes/` (Ends series Parts 3–4; 2024/2026 lectures).
@@ -49,5 +49,19 @@ Tester choices: equilibrium = 50% of the displacement swing; displacement filter
 | RTH gap CE by 10:00 (70% claim) | **Dead** — ~50–55%, same as a mirror level |
 | Inside day → large range day | **Dead** — no effect |
 | Ends series ES model (4 / 5.25) | **Dead** — all 14 versions negative after costs |
-| Still queued | Silver Bullet 10–11 first FVG; high/low resistance filter; ES/NQ relative-strength leader; calendar no-trade filters (on the 10 AM model + noise area) |
+| Silver Bullet 10–11 first FVG | **Dead** — best of 24 versions ≈ breakeven (t 0.5) |
+| Still queued | high/low resistance filter; ES/NQ relative-strength leader; calendar no-trade filters (on the 10 AM model + noise area) |
 | Survivors overall (unchanged) | Noise area NQ (confirmed); 10 AM body model (forward test) |
+
+## 4. Silver Bullet (first FVG at/after 10:00 ET, 10:00–11:00) — DEAD (24 versions)
+Coded: first FVG whose 3rd candle forms 10:00–11:00; trade in the FVG's direction; limit at near edge, must fill by 11:00; never chase; flat 12:00. Tested NQ and ES × 1m and 5m FVGs × stop at candle-1 extreme (c1) or at the FVG's far side (fvg) × target = nearest liquidity (9:30–10 range, 8:30–9:30 range, PDH/PDL, London; ≥1R) or fixed 2R / 3R. Costs 1 pt NQ / 0.5 pt ES.
+
+| Best versions | Trades/yr | Win % | Avg R | 2018–22 | 2023–26 | Green yrs | t |
+|---|---|---|---|---|---|---|---|
+| ES 5m, c1 stop, liquidity target | 113 | 44% | +0.02 | +0.02 | +0.03 | 5/9 | +0.5 |
+| NQ 5m, c1 stop, 3R | 168 | 38% | +0.01 | +0.01 | +0.01 | 5/9 | +0.3 |
+| NQ 5m, c1 stop, 2R | 164 | 40% | +0.01 | 0.00 | +0.03 | 6/9 | +0.3 |
+
+- Every 1m version is negative (−0.09 to −0.79R); every tight "FVG far side" stop is badly negative (t −3 to −14).
+- The best 5m versions are exactly breakeven (t < 0.6) — no edge, just costs-neutral noise.
+- Verdict: dead as a standalone model.
