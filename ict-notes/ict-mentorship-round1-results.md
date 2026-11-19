@@ -65,3 +65,34 @@ Coded: first FVG whose 3rd candle forms 10:00–11:00; trade in the FVG's direct
 - Every 1m version is negative (−0.09 to −0.79R); every tight "FVG far side" stop is badly negative (t −3 to −14).
 - The best 5m versions are exactly breakeven (t < 0.6) — no edge, just costs-neutral noise.
 - Verdict: dead as a standalone model.
+
+## 5. ICT filters on the two survivors (run 2026-11-18)
+Survivors rebuilt on repo data (`code/ict_survivors.py`) to get trade lists. They reproduce the originals: 10 AM body model (all trades, NQ+ES) 78 trades/yr, **+0.21R** (rulebook v2: 82/yr, +0.20R); noise area NQ (k = 1.0, 30-min checks, flat 16:00) **+10.7 pts/day**, 145 days/yr (round 1: +9.6 / +15.1). Each filter was judged in both halves (2018–22 / 2023–26): a real filter must remove worse-than-average days in **both**.
+
+| ICT filter | 10 AM body model | Noise area NQ | Verdict |
+|---|---|---|---|
+| Skip high-resistance days (most candle overlap 9:30–10:00, top third) | Removed days were worse in 18–22 (+0.11 vs +0.16R) but **best** in 23–26 (+0.42 vs +0.21R) | Removed days +9.6 vs +9.8 (18–22), **+16.7** vs +9.1 (23–26) | **Dead** — ICT's direction is wrong or random |
+| Need a big opening gap (skip gap < 0.15 ADR ≈ his 45 handles) | Removed days as good or better (+0.19 vs +0.13; +0.29 vs +0.29) | Removed days **better** (+13.2 vs +8.4; +17.6 vs +9.6) | **Dead** — backwards |
+| Skip Mondays | 18–22 Mondays fine (+0.21), 23–26 bad (−0.21) | Mondays weaker both halves (+7.7 vs +10.3; +2.0 vs +14.1) but still positive | Not reliable; noise-area Mondays are just weaker, not losers |
+| Skip NFP week Wed (after 11:00) / Thu / Fri | Removed days **better** (+0.14 ≈ +0.15; +1.51 vs +0.17) | Removed days **better** (+12.3 vs +9.4; +25.7 vs +9.4) | **Dead** — the big-news days are where the trends are |
+| Skip day after a US market holiday | 9 trades total — too few | 20 days, mixed (+56.7 / −12.6) | Too few to judge |
+| ES/NQ relative-strength leader (Ep 28) | Days both fired same way (102): leader +0.37R, laggard +0.48R, rulebook "take NQ" **+0.53R** | NQ/ES divergence terciles show no pattern | **Dead** — keep the rulebook's "take NQ" |
+| **Skip the day after a large-range day** (prior range > 1.5× ADR20) | Inconsistent (+0.22R removed in 18–22, −0.18R in 23–26) | Removed days **−1.0 (18–22) and −16.0 (23–26) pts/day** | **Keeper for the noise area only** |
+
+### The one keeper: noise area, skip the day after a big-range day
+- Thresholds 1.25–2.0× and ADR10 vs ADR20 (8 settings): skipped days averaged **−14 to +6 pts/day** (≈ no edge) vs +11 to +14 for kept days; kept-day t rises from 3.6 to 4.1–4.7.
+- At 1.5× ADR20 (1 MNQ): **$/yr $3,102 → $3,397, max drawdown −$4,336 → −$2,360**, worst day −$682 → −$621. Skips ~24 days/yr (16%).
+- Honest read: the skipped days aren't reliably *losers* (their average isn't statistically below zero); they simply have no edge, so skipping them cuts drawdown roughly in half for free. ES noise area shows the same tilt (skipped −0.4 vs kept +1.6 pts).
+- Single-path drawdown number — treat as indicative. Worth adding to the noise-area rules: **"If yesterday's range was more than 1.5× the 20-day average range, don't trade the noise area today."**
+
+## Final scoreboard (ICT mentorship queue, all 7 items done)
+| Idea | Status |
+|---|---|
+| RTH gap CE by 10:00 (70%) | Dead |
+| Inside day → large range day | Dead |
+| Ends series ES model | Dead (14 versions) |
+| Silver Bullet | Dead (24 versions, best ≈ breakeven) |
+| High/low resistance filter | Dead (backwards in 2023–26) |
+| ES/NQ relative-strength leader | Dead (rulebook "take NQ" is better) |
+| Calendar no-trade rules (Monday, post-holiday, NFP week) | Dead or too few days; NFP-week days are actually the best days |
+| Day after large-range day | **Keeper for noise area NQ** (drawdown ≈ halved) |
