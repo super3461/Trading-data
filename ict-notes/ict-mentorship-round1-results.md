@@ -96,3 +96,12 @@ Survivors rebuilt on repo data (`code/ict_survivors.py`) to get trade lists. The
 | ES/NQ relative-strength leader | Dead (rulebook "take NQ" is better) |
 | Calendar no-trade rules (Monday, post-holiday, NFP week) | Dead or too few days; NFP-week days are actually the best days |
 | Day after large-range day | **Keeper for noise area NQ** (drawdown ≈ halved) |
+
+## 6. Silver Bullet in the lunch hour (run 2026-11-19) — DEAD, worse than 10–11
+Same rules and 24 versions as section 4, window moved; flat 2 h after window start.
+| Window | Best version | Trades/yr | Avg R | Green yrs | t | Versions positive |
+|---|---|---|---|---|---|---|
+| 12:00–1:00 PM NY | NQ 5m, c1 stop, 2R | 162 | +0.00 | 5/9 | +0.1 | 1 of 24 |
+| 1:00–2:00 PM NY (= 12–1 Texas) | NQ 5m, c1 stop, 2R | 155 | −0.09 | 1/9 | −2.4 | 0 of 24 |
+- Every ES version loses in both windows (−0.11 to −0.84R). All 1m versions and all tight "FVG far side" stops are badly negative.
+- Lunch is ICT's own "don't trade" zone (noon–1:00 NY), and the data agrees: midday gaps don't follow through.

@@ -7,7 +7,8 @@ import sys; sys.path.insert(0,'/home/claude/trading-data')
 from load_data import load
 import pandas as pd, numpy as np
 
-def run(mk, tf=1, stopmode='c1', tgtmode='liq', flat=720, minw=0.0):
+def run(mk, tf=1, stopmode='c1', tgtmode='liq', flat=720, minw=0.0, ws=600):
+    we=ws+60
     d=load(mk); d['date']=d.dt.dt.date
     cost=1.0 if mk=='NQ' else 0.5
     daily=d.groupby('td').agg(h=('h','max'),l=('l','min')); daily.index=pd.to_datetime(daily.index)
@@ -23,7 +24,7 @@ def run(mk, tf=1, stopmode='c1', tgtmode='liq', flat=720, minw=0.0):
         else: b=x[['o','h','l','c']]
         bm=b.index.hour*60+b.index.minute
         # first FVG whose 3rd candle opens at/after 10:00 and closes by 11:00
-        idx=np.where((bm>=600)&(bm+tf<=660))[0]
+        idx=np.where((bm>=ws)&(bm+tf<=we))[0]
         H=b.h.values;L=b.l.values
         fv=None
         for i in idx:
@@ -54,7 +55,7 @@ def run(mk, tf=1, stopmode='c1', tgtmode='liq', flat=720, minw=0.0):
         st='wait'; res=None
         for mm,h,l,c in V:
             if st=='wait':
-                if mm>=660: break
+                if mm>=we: break
                 if (sgn==1 and h>=TP) or (sgn==-1 and l<=TP): break   # never chase
                 if (sgn==1 and l<=E) or (sgn==-1 and h>=E):
                     st='in'
@@ -68,9 +69,9 @@ def run(mk, tf=1, stopmode='c1', tgtmode='liq', flat=720, minw=0.0):
     return pd.DataFrame(out)
 
 if __name__=='__main__':
-    mk,tf,sm,tg,fl=sys.argv[1],int(sys.argv[2]),sys.argv[3],sys.argv[4],int(sys.argv[5])
+    mk,tf,sm,tg,fl=sys.argv[1],int(sys.argv[2]),sys.argv[3],sys.argv[4],int(sys.argv[5]); ws=int(sys.argv[6]) if len(sys.argv)>6 else 600
     tg=tg if tg=='liq' else float(tg)
-    t=run(mk,tf,sm,tg,fl); t.to_csv(f'/home/claude/work/sb_{mk}_{tf}_{sm}_{tg}_{fl}.csv',index=False)
+    t=run(mk,tf,sm,tg,fl,ws=ws); t.to_csv(f'/home/claude/work/sb_{mk}_{tf}_{sm}_{tg}_{fl}_{ws}.csv',index=False)
     t['yr']=pd.to_datetime(t.date).dt.year; y=t.groupby('yr').r.sum()
     a=t[t.yr<=2022].r.mean(); b2=t[t.yr>=2023].r.mean()
-    print(f"{mk} tf{tf} stop={sm} tgt={tg} flat={fl}: n/yr={len(t)/8.8:.0f} win={(t.r>0).mean():.2f} R={t.r.mean():+.3f} (18-22 {a:+.3f} / 23-26 {b2:+.3f}) green {int((y>0).sum())}/{len(y)} t={t.r.mean()/t.r.std()*np.sqrt(len(t)):+.2f} medrisk={t.risk.median():.1f}",flush=True)
+    print(f"win{ws//60}:00 {mk} tf{tf} stop={sm} tgt={tg} flat={fl}: n/yr={len(t)/8.8:.0f} win={(t.r>0).mean():.2f} R={t.r.mean():+.3f} (18-22 {a:+.3f} / 23-26 {b2:+.3f}) green {int((y>0).sum())}/{len(y)} t={t.r.mean()/t.r.std()*np.sqrt(len(t)):+.2f} medrisk={t.risk.median():.1f}",flush=True)
