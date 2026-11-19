@@ -7,6 +7,7 @@
 | `m1/<MARKET>/<MARKET>_1m_<YEAR>.csv.gz` | 1-minute bars, columns `t,o,h,l,c` (t = unix seconds UTC). Markets: NQ, ES, YM, GOLD_XAU, SILVER_XAG |
 | `sessions/` | One row per trading day: daily OHLC, 9:30–16:00 OHLC, 9:30/10:00/midnight opens, Asia/London/NY-AM highs and lows (same as the claude.ai project's `data/sessions/`) |
 | `load_data.py` | `load('NQ')` → DataFrame with New York time, minute-of-day, trading day; `resample(df,'5min')` |
+| `ict-notes/` | Full ICT mentorship study notes (all series, 4 MB master file) + rules digest + backtest queue. Start with `ict-notes/README.md` |
 | `code/` | Backtest scripts from the research chat (engine, 10 AM model, ORB, noise band, etc.) + live forward-test scripts |
 
 **Use in a new Claude chat:** ask Claude to attach `super3461/trading-data`, clone it, then `from load_data import load`.
