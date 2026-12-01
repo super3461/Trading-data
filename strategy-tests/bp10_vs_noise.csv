@@ -1,0 +1,5 @@
+name,usd_yr,days_yr,win_days,worst_day,maxDD,green,25K_pass,25K_fail,25K_days,25K_pass23+,50K_pass,50K_fail,50K_days,50K_pass23+
+Breakout-pullback ($150),3345,199,38,-168,-3640,9/9,41,59,30.0,40,50,44,112.0,80
+Noise filtered 1 MNQ,3399,123,46,-621,-2360,8/9,71,21,80.0,67,62,12,163.0,69
+COMBO both,6744,229,39,-761,-3876,9/9,44,56,20.0,42,59,41,66.0,74
+"COMBO, breakout $100",5629,229,39,-711,-3218,8/9,52,48,32.0,53,82,4,113.0,93
